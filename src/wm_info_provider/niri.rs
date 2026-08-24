@@ -68,7 +68,7 @@ impl WmInfoProvider for NiriInfoProvider {
                 ),
                 is_focused: ws.is_active,
                 is_active: i < output_workspaces.len() - 1 || ws.is_focused,
-                is_urgent: false,
+                is_urgent: ws.is_urgent,
             })
             .collect()
     }
@@ -147,6 +147,12 @@ fn niri_cb(conn: &mut Connection<State>, state: &mut State) -> io::Result<()> {
                     }
                 }
             }
+            Ok(IpcEvent::WorkspaceUrgencyChanged { id, urgent }) => {
+                if let Some(workspace) = niri.workspaces.iter_mut().find(|ws| ws.id == id) {
+                    workspace.is_urgent = urgent;
+                    updated = true;
+                }
+            }
             Ok(IpcEvent::Ok(_)) => continue,
             Ok(IpcEvent::Ignored(_)) => continue,
             Err(e) if e.kind() == io::ErrorKind::WouldBlock => break,
@@ -211,6 +217,7 @@ struct IpcWorkspace {
     output: String,
     is_focused: bool,
     is_active: bool, // Niri's is_active means the workspace is visible on a display.
+    is_urgent: bool,
 }
 
 #[derive(Debug, serde::Deserialize)]
@@ -222,6 +229,10 @@ enum IpcEvent {
     WorkspaceActivated {
         id: u64,
         focused: bool,
+    },
+    WorkspaceUrgencyChanged {
+        id: u64,
+        urgent: bool,
     },
     #[serde(untagged)]
     Ignored(IgnoredAny),
