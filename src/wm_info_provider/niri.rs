@@ -205,7 +205,7 @@ impl Ipc {
 
 #[derive(Debug, serde::Deserialize)]
 struct IpcWorkspace {
-    id: u32,  // Niri's internal id is monotonic, only used for comparison.
+    id: u64,  // Niri's internal id, only used for comparison.
     idx: u32, // idx is the user-facing workspace number.
     name: Option<String>,
     output: String,
@@ -220,7 +220,7 @@ enum IpcEvent {
         workspaces: Vec<IpcWorkspace>,
     },
     WorkspaceActivated {
-        id: u32,
+        id: u64,
         focused: bool,
     },
     #[serde(untagged)]
